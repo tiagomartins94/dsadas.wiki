@@ -3,12 +3,12 @@ import pandas as pd
 
 app = Flask(__name__)
 
-# Serve a página HTML
+
 @app.route("/tribeit", methods=["GET"])
 def tribeit():
     return render_template("tribeit.html")
 
-# Endpoint de upload
+
 @app.route("/upload", methods=["POST"])
 def upload():
     file = request.files.get("file")
@@ -34,6 +34,8 @@ def upload():
     <i class="fa-solid fa-paper-plane"></i> Confirmar e Enviar
   </button>
 </form>
+
+
 
 <div class="col-md-8 col-lg-9 col-xl-8" id="tabelaContainer">
   <div class="card h-100">

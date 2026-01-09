@@ -41,3 +41,26 @@ form.addEventListener('submit', async e => {
   const data = await response.json();
   renderTable(data);
 });
+
+
+
+
+
+
+
+function renderTable(rows) {
+  const tbody = document.querySelector('#employeeTable tbody');
+  tbody.innerHTML = '';
+
+  rows.forEach(row => {
+    const tr = document.createElement('tr');
+
+    tr.innerHTML = `
+      <td>${row.nome}</td>
+      <td>${row.email}</td>
+      <td>${row.departamento}</td>
+    `;
+
+    tbody.appendChild(tr);
+  });
+}

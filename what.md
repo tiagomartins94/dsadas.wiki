@@ -27,14 +27,14 @@ def upload():
         return str(e), 500
 
 
-
+/**
 <form method="post" id="uploadForm" enctype="multipart/form-data">
   <input type="file" name="file" id="csvDropInput" accept=".csv" hidden />
   <button type="submit" id="confirmSendBtn" class="btn w-100">
     <i class="fa-solid fa-paper-plane"></i> Confirmar e Enviar
   </button>
 </form>
-
+**/
 
 
 <div class="col-md-8 col-lg-9 col-xl-8" id="tabelaContainer">

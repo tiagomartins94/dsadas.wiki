@@ -1,0 +1,43 @@
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('csvDropInput');
+const form = document.getElementById('uploadForm');
+let selectedFile = null;
+
+// Drag
+dropZone.addEventListener('dragover', e => {
+  e.preventDefault();
+  dropZone.classList.add('dragover');
+});
+
+dropZone.addEventListener('dragleave', () => {
+  dropZone.classList.remove('dragover');
+});
+
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+
+  selectedFile = e.dataTransfer.files[0];
+  fileInput.files = e.dataTransfer.files;
+});
+
+// Submit
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+
+  if (!fileInput.files.length) {
+    alert('Selecione um CSV');
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('file', fileInput.files[0]);
+
+  const response = await fetch('/upload', {
+    method: 'POST',
+    body: formData
+  });
+
+  const data = await response.json();
+  renderTable(data);
+});

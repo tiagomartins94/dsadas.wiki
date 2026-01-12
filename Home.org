@@ -1,85 +1,80 @@
-document.addEventListener("DOMContentLoaded", function () {
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('csvDropInput');
+const confirmBtn = document.getElementById('confirmSendBtn');
+const uploadForm = document.getElementById('uploadForm');
 
-    const fileInput = document.getElementById('fileInput');
+// 1. Gatilho para abrir o seletor de ficheiros ao clicar na zona
+dropZone.addEventListener('click', () => fileInput.click());
 
-    if (fileInput) {
-        fileInput.addEventListener('change', function () {
-            const file = this.files[0];
-            if (!file) return;
+// 2. Eventos de Drag and Drop
+['dragover', 'dragenter'].forEach(eventName => {
+    dropZone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        dropZone.classList.add('dragover'); // Adiciona classe visual
+    });
+});
 
-            const page = window.location.pathname.toLowerCase();
+['dragleave', 'drop'].forEach(eventName => {
+    dropZone.addEventListener(eventName, () => {
+        dropZone.classList.remove('dragover'); // Remove classe visual
+    });
+});
 
-            let allowedFiles = [];
+dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+        handleFile(files[0]);
+    }
+});
 
-            if (page.includes('tribeit.html')) {
-                allowedFiles = ['funcionarios_ativos.csv', 'clientes.csv'];
-            } else if (page.includes('ebusiness.html')) {
-                allowedFiles = ['vendas.csv', 'produtos.csv'];
-            }
+// 3. Evento de seleção manual de ficheiro
+fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) {
+        handleFile(e.target.files[0]);
+    }
+});
 
-            if (!allowedFiles.includes(file.name.toLowerCase())) {
-                alert('Ficheiro não permitido para esta página.');
-                this.value = '';
-                return;
-            }
+// 4. Validação e Interface
+function handleFile(file) {
+    // Validação: Verifica se é CSV
+    const isCSV = file.type === 'text/csv' || file.name.endsWith('.csv');
 
-            // processamento do CSV aqui
-        });
+    if (!isCSV) {
+        alert('Arquivo inválido. Apenas ficheiros CSV são permitidos.');
+        resetUI();
+        return;
     }
 
-    function setupPagination(tableId, paginationId, selectId) {
+    // Se for válido, atualiza a UI
+    dropZone.innerHTML = <strong>Arquivo selecionado:</strong> ${file.name};
+    confirmBtn.classList.remove('d-none'); // Mostra o botão de envio
+    
+    // Guardamos o ficheiro para o envio posterior
+    window.selectedFile = file; 
+    console.log('Arquivo pronto para envio:', file);
+}
 
-        const table = document.getElementById(tableId);
-        const pagination = document.getElementById(paginationId);
-        const rowsPerPageSelect = document.getElementById(selectId);
+function resetUI() {
+    fileInput.value = '';
+    window.selectedFile = null;
+    confirmBtn.classList.add('d-none');
+    dropZone.innerHTML = 'Arraste o arquivo aqui ou clique para selecionar';
+}
 
-        if (!table || !pagination || !rowsPerPageSelect) return;
-
-        let rows = Array.from(table.querySelectorAll("tbody tr"));
-
-        if (rows.length > 1000) {
-            rows.slice(1000).forEach(r => r.remove());
-            rows = rows.slice(0, 1000);
-        }
-
-        let currentPage = 1;
-        let rowsPerPage = parseInt(rowsPerPageSelect.value);
-
-        function displayTable(page) {
-            const start = (page - 1) * rowsPerPage;
-            const end = start + rowsPerPage;
-
-            rows.forEach((row, index) => {
-                row.style.display = (index >= start && index < end) ? 'table-row' : 'none';
-            });
-
-            updatePaginationButtons();
-        }
-
-        function updatePaginationButtons() {
-            pagination.innerHTML = '';
-            const pageCount = Math.ceil(rows.length / rowsPerPage);
-
-            for (let i = 1; i <= pageCount; i++) {
-                const btn = document.createElement('button');
-                btn.textContent = i;
-                if (i === currentPage) btn.classList.add('active');
-                btn.onclick = () => {
-                    currentPage = i;
-                    displayTable(currentPage);
-                };
-                pagination.appendChild(btn);
-            }
-        }
-
-        rowsPerPageSelect.addEventListener('change', () => {
-            rowsPerPage = parseInt(rowsPerPageSelect.value);
-            currentPage = 1;
-            displayTable(currentPage);
-        });
-
-        displayTable(currentPage);
+// 5. Submissão do Formulário
+uploadForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    if (!window.selectedFile) {
+        alert("Por favor, selecione um ficheiro primeiro.");
+        return;
     }
 
-    setupPagination('employeeTable', 'pagination', 'rowsPerPage');
+    const formData = new FormData();
+    formData.append('csvFile', window.selectedFile);
+
+    // Exemplo de envio com fetch
+    console.log("A enviar ficheiro...", window.selectedFile.name);
+    // fetch('/upload', { method: 'POST', body: formData });
 });

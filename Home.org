@@ -1,80 +1,63 @@
-const dropZone = document.getElementById('dropZone');
-const fileInput = document.getElementById('csvDropInput');
-const confirmBtn = document.getElementById('confirmSendBtn');
-const uploadForm = document.getElementById('uploadForm');
+const $dropZone = $('#dropZone');
+const $fileInput = $('#csvDropInput');
+const $confirmBtn = $('#confirmSendBtn');
+const $container = $('#card-result-table');
 
-// 1. Gatilho para abrir o seletor de ficheiros ao clicar na zona
-dropZone.addEventListener('click', () => fileInput.click());
+$dropZone.on('click', () => $fileInput.click());
 
-// 2. Eventos de Drag and Drop
-['dragover', 'dragenter'].forEach(eventName => {
-    dropZone.addEventListener(eventName, (e) => {
-        e.preventDefault();
-        dropZone.classList.add('dragover'); // Adiciona classe visual
-    });
-});
-
-['dragleave', 'drop'].forEach(eventName => {
-    dropZone.addEventListener(eventName, () => {
-        dropZone.classList.remove('dragover'); // Remove classe visual
-    });
-});
-
-dropZone.addEventListener('drop', (e) => {
+$dropZone.on('dragover dragenter', function(e) {
     e.preventDefault();
-    const files = e.dataTransfer.files;
-    if (files.length > 0) {
-        handleFile(files[0]);
-    }
+    $(this).addClass('dragover');
 });
 
-// 3. Evento de seleção manual de ficheiro
-fileInput.addEventListener('change', (e) => {
-    if (e.target.files.length > 0) {
-        handleFile(e.target.files[0]);
-    }
+$dropZone.on('dragleave drop', function() {
+    $(this).removeClass('dragover');
 });
 
-// 4. Validação e Interface
-function handleFile(file) {
-    // Validação: Verifica se é CSV
-    const isCSV = file.type === 'text/csv' || file.name.endsWith('.csv');
+$dropZone.on('drop', function(e) {
+    e.preventDefault();
+    const files = e.originalEvent.dataTransfer.files;
+    if (files.length > 0) importCSV(files[0]);
+});
 
-    if (!isCSV) {
-        alert('Arquivo inválido. Apenas ficheiros CSV são permitidos.');
-        resetUI();
+$fileInput.on('change', function(e) {
+    if (e.target.files.length > 0) importCSV(e.target.files[0]);
+});
+
+function importCSV(file) {
+    if (!file) return;
+
+    if (file.name.toLowerCase() !== 'funcionarios_ativos.csv') {
+        alert('Apenas o ficheiro "funcionarios_ativos.csv" é permitido.');
+        $fileInput.val('');
         return;
     }
 
-    // Se for válido, atualiza a UI
-    dropZone.innerHTML = <strong>Arquivo selecionado:</strong> ${file.name};
-    confirmBtn.classList.remove('d-none'); // Mostra o botão de envio
+    $dropZone.html(`<strong>Arquivo selecionado:</strong> ${file.name}`);
     
-    // Guardamos o ficheiro para o envio posterior
-    window.selectedFile = file; 
-    console.log('Arquivo pronto para envio:', file);
+    destroyIfExists(); 
+    $confirmBtn.removeClass('d-none').prop('disabled', false);
+    $container.hide();
+
+    Papa.parse(file, {
+        header: true,
+        skipEmptyLines: true,
+        complete: function(results) {
+            const data = results.data || [];
+            const headers = results.meta?.fields || [];
+            renderTable(data, headers);
+        }
+    });
 }
 
-function resetUI() {
-    fileInput.value = '';
-    window.selectedFile = null;
-    confirmBtn.classList.add('d-none');
-    dropZone.innerHTML = 'Arraste o arquivo aqui ou clique para selecionar';
-}
-
-// 5. Submissão do Formulário
-uploadForm.addEventListener('submit', function(e) {
-    e.preventDefault();
-    
-    if (!window.selectedFile) {
-        alert("Por favor, selecione um ficheiro primeiro.");
-        return;
+function destroyIfExists() {
+    if ($.fn.DataTable.isDataTable('#employeeTable')) {
+        $('#employeeTable').DataTable().destroy();
     }
+    $('#employeeTable tbody').empty();
+}
 
-    const formData = new FormData();
-    formData.append('csvFile', window.selectedFile);
-
-    // Exemplo de envio com fetch
-    console.log("A enviar ficheiro...", window.selectedFile.name);
-    // fetch('/upload', { method: 'POST', body: formData });
-});
+function renderTable(data, headers) {
+    $container.show();
+    console.log("Dados prontos para a tabela:", data);
+}

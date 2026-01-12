@@ -1,0 +1,18 @@
+SELECT *
+FROM [TABLE]
+WHERE 
+    CAST(DATEPART(ISO_WEEK, ISNULL(TRY_CONVERT(date, [lol.], 103), CONVERT(date, [lol.]))) AS VARCHAR) 
+    + '_' +
+    CAST(
+        CASE 
+⦁	            WHEN DATEPART(MONTH, ISNULL(TRY_CONVERT(date, [lol.], 103), CONVERT(date, [lol.]))) = 1
+                 AND DATEPART(ISO_WEEK, ISNULL(TRY_CONVERT(date, [lol.], 103), CONVERT(date, [lol.]))) > 45
+            THEN DATEPART(YEAR, ISNULL(TRY_CONVERT(date, [lol.], 103), CONVERT(date, [lol.]))) - 1
+
+            WHEN DATEPART(MONTH, ISNULL(TRY_CONVERT(date, [lol.], 103), CONVERT(date, [lol.]))) = 12
+                 AND DATEPART(ISO_WEEK, ISNULL(TRY_CONVERT(date, [lol.], 103), CONVERT(date, [lol.]))) < 10
+            THEN DATEPART(YEAR, ISNULL(TRY_CONVERT(date, [lol.], 103), CONVERT(date, [lol.]))) + 1
+
+            ELSE DATEPART(YEAR, ISNULL(TRY_CONVERT(date, [lol.], 103), CONVERT(date, [lol.])))
+        END
+    AS VARCHAR)

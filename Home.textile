@@ -1,109 +1,18 @@
-document.addEventListener("DOMContentLoaded", function() {
+SELECT *
+FROM [TABLE]
+WHERE 
+    CAST(DATEPART(ISO_WEEK, ISNULL(TRY_CONVERT(date, [lol.], 103), CONVERT(date, [lol.]))) AS VARCHAR) 
+    + '_' +
+    CAST(
+        CASE 
+⦁	            WHEN DATEPART(MONTH, ISNULL(TRY_CONVERT(date, [lol.], 103), CONVERT(date, [lol.]))) = 1
+                 AND DATEPART(ISO_WEEK, ISNULL(TRY_CONVERT(date, [lol.], 103), CONVERT(date, [lol.]))) > 45
+            THEN DATEPART(YEAR, ISNULL(TRY_CONVERT(date, [lol.], 103), CONVERT(date, [lol.]))) - 1
 
-  function setupPagination(tableId, paginationId, selectId) {
-    const table = document.getElementById(tableId);
-    const pagination = document.getElementById(paginationId);
-    const rowsPerPageSelect = document.getElementById(selectId);
-    if (!table || !pagination || !rowsPerPageSelect) return;
+            WHEN DATEPART(MONTH, ISNULL(TRY_CONVERT(date, [lol.], 103), CONVERT(date, [lol.]))) = 12
+                 AND DATEPART(ISO_WEEK, ISNULL(TRY_CONVERT(date, [lol.], 103), CONVERT(date, [lol.]))) < 10
+            THEN DATEPART(YEAR, ISNULL(TRY_CONVERT(date, [lol.], 103), CONVERT(date, [lol.]))) + 1
 
-    let rows = Array.from(table.querySelectorAll("tbody tr"));
-
-    // Limita a tabela a no máximo 1000 linhas
-    if (rows.length > 1000) {
-      for (let i = 1000; i < rows.length; i++) {
-        rows[i].remove(); // remove do DOM
-      }
-      rows = rows.slice(0, 1000); // atualiza array
-    }
-
-    let currentPage = 1;
-    let rowsPerPage = parseInt(rowsPerPageSelect.value);
-
-    function displayTable(page) {
-      const start = (page - 1) * rowsPerPage;
-      const end = start + rowsPerPage;
-
-      rows.forEach((row, index) => {
-        row.style.display = (index >= start && index < end) ? "" : "none";
-      });
-
-      updatePaginationButtons();
-    }
-
-    function updatePaginationButtons() {
-      pagination.innerHTML = '';
-      const pageCount = Math.ceil(rows.length / rowsPerPage);
-      const maxVisibleButtons = 7;
-
-      // ===== Botão First =====
-      const firstBtn = document.createElement('button');
-      firstBtn.textContent = 'First';
-      firstBtn.disabled = currentPage === 1;
-      firstBtn.onclick = () => { currentPage = 1; displayTable(currentPage); };
-      pagination.appendChild(firstBtn);
-
-      // ===== Botão Anterior =====
-      const prevBtn = document.createElement('button');
-      prevBtn.textContent = 'Anterior';
-      prevBtn.disabled = currentPage === 1;
-      prevBtn.onclick = () => { currentPage--; displayTable(currentPage); };
-      pagination.appendChild(prevBtn);
-
-      // Botões de número de página
-      let startPage = Math.max(1, currentPage - Math.floor(maxVisibleButtons/2));
-      let endPage = startPage + maxVisibleButtons - 1;
-      if(endPage > pageCount){ endPage = pageCount; startPage = Math.max(1, endPage - maxVisibleButtons +1); }
-
-      if(startPage > 1){
-        const btn = document.createElement('button'); btn.textContent = 1;
-        btn.onclick = ()=>{currentPage=1; displayTable(currentPage);};
-        pagination.appendChild(btn);
-        if(startPage > 2){
-          const dots = document.createElement('span'); dots.textContent='...'; dots.style.padding='6px 12px';
-          pagination.appendChild(dots);
-        }
-      }
-
-      for(let i=startPage;i<=endPage;i++){
-        const btn=document.createElement('button'); btn.textContent=i;
-        if(i===currentPage) btn.classList.add('active');
-        btn.onclick=()=>{currentPage=i; displayTable(currentPage);};
-        pagination.appendChild(btn);
-      }
-
-      if(endPage < pageCount){
-        if(endPage < pageCount-1){
-          const dots=document.createElement('span'); dots.textContent='...'; dots.style.padding='6px 12px';
-          pagination.appendChild(dots);
-        }
-        const btn=document.createElement('button'); btn.textContent=pageCount;
-        btn.onclick=()=>{currentPage=pageCount; displayTable(currentPage);};
-        pagination.appendChild(btn);
-      }
-
-      // ===== Botão Próximo =====
-      const nextBtn=document.createElement('button'); nextBtn.textContent='Próximo';
-      nextBtn.disabled = currentPage===pageCount;
-      nextBtn.onclick=()=>{currentPage++; displayTable(currentPage);};
-      pagination.appendChild(nextBtn);
-
-      // ===== Botão Last =====
-      const lastBtn = document.createElement('button');
-      lastBtn.textContent = 'Last';
-      lastBtn.disabled = currentPage === pageCount;
-      lastBtn.onclick = () => { currentPage = pageCount; displayTable(currentPage); };
-      pagination.appendChild(lastBtn);
-    }
-
-    rowsPerPageSelect.addEventListener('change', ()=>{
-      rowsPerPage = parseInt(rowsPerPageSelect.value);
-      currentPage = 1;
-      displayTable(currentPage);
-    });
-
-    displayTable(currentPage);
-  }
-
-  setupPagination('dataTable','pagination','rowsPerPage');
-
-});
+            ELSE DATEPART(YEAR, ISNULL(TRY_CONVERT(date, [lol.], 103), CONVERT(date, [lol.])))
+        END
+    AS VARCHAR)

@@ -1,0 +1,85 @@
+document.addEventListener("DOMContentLoaded", function () {
+
+    const fileInput = document.getElementById('fileInput');
+
+    if (fileInput) {
+        fileInput.addEventListener('change', function () {
+            const file = this.files[0];
+            if (!file) return;
+
+            const page = window.location.pathname.toLowerCase();
+
+            let allowedFiles = [];
+
+            if (page.includes('tribeit.html')) {
+                allowedFiles = ['funcionarios_ativos.csv', 'clientes.csv'];
+            } else if (page.includes('ebusiness.html')) {
+                allowedFiles = ['vendas.csv', 'produtos.csv'];
+            }
+
+            if (!allowedFiles.includes(file.name.toLowerCase())) {
+                alert('Ficheiro não permitido para esta página.');
+                this.value = '';
+                return;
+            }
+
+            // processamento do CSV aqui
+        });
+    }
+
+    function setupPagination(tableId, paginationId, selectId) {
+
+        const table = document.getElementById(tableId);
+        const pagination = document.getElementById(paginationId);
+        const rowsPerPageSelect = document.getElementById(selectId);
+
+        if (!table || !pagination || !rowsPerPageSelect) return;
+
+        let rows = Array.from(table.querySelectorAll("tbody tr"));
+
+        if (rows.length > 1000) {
+            rows.slice(1000).forEach(r => r.remove());
+            rows = rows.slice(0, 1000);
+        }
+
+        let currentPage = 1;
+        let rowsPerPage = parseInt(rowsPerPageSelect.value);
+
+        function displayTable(page) {
+            const start = (page - 1) * rowsPerPage;
+            const end = start + rowsPerPage;
+
+            rows.forEach((row, index) => {
+                row.style.display = (index >= start && index < end) ? 'table-row' : 'none';
+            });
+
+            updatePaginationButtons();
+        }
+
+        function updatePaginationButtons() {
+            pagination.innerHTML = '';
+            const pageCount = Math.ceil(rows.length / rowsPerPage);
+
+            for (let i = 1; i <= pageCount; i++) {
+                const btn = document.createElement('button');
+                btn.textContent = i;
+                if (i === currentPage) btn.classList.add('active');
+                btn.onclick = () => {
+                    currentPage = i;
+                    displayTable(currentPage);
+                };
+                pagination.appendChild(btn);
+            }
+        }
+
+        rowsPerPageSelect.addEventListener('change', () => {
+            rowsPerPage = parseInt(rowsPerPageSelect.value);
+            currentPage = 1;
+            displayTable(currentPage);
+        });
+
+        displayTable(currentPage);
+    }
+
+    setupPagination('employeeTable', 'pagination', 'rowsPerPage');
+});

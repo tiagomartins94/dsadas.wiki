@@ -1,0 +1,127 @@
+document.addEventListener("DOMContentLoaded", function() {
+    function setupPagination(tableId, paginationId, selectId, filterId) {
+        const table = document.getElementById(tableId);
+        const pagination = document.getElementById(paginationId);
+        const rowsPerPageSelect = document.getElementById(selectId);
+        const filterInput = document.getElementById(filterId); // search input
+        const fileInput = document.getElementById('fileInput');
+
+        if (fileInput) {
+            fileInput.addEventListener('change', function () {
+                const file = this.files[0];
+                if (!file) return;
+
+                const page = window.location.pathname.toLowerCase();
+                let allowedFiles = [];
+
+                if (page.includes('tribeit.html')) {
+                    allowedFiles = ['funcionarios_ativos.csv', 'clientes.csv'];
+                } else if (page.includes('ebusiness.html')) {
+                    allowedFiles = ['vendas.csv', 'produtos.csv'];
+                }
+
+                if (!allowedFiles.includes(file.name.toLowerCase())) {
+                    alert('Ficheiro não permitido para esta página.');
+                    this.value = '';
+                    return;
+                }
+
+                // CSV processing continues here
+            });
+        }
+
+        if(!table || !pagination || !rowsPerPageSelect) return;
+
+        // Take all rows, limit to 1000
+        let allRows = Array.from(table.querySelectorAll("tbody tr")).slice(0, 1000);
+        let rows = [...allRows];
+
+        let currentPage = 1;
+        let rowsPerPage = parseInt(rowsPerPageSelect.value);
+
+        function displayTable(page) {
+            const start = (page - 1) * rowsPerPage;
+            const end = start + rowsPerPage;
+            let hasVisibleRows = false;
+
+            rows.forEach((row, index) => {
+                const visible = index >= start && index < end;
+                row.style.display = visible ? "table-row" : "none";
+                if(visible) hasVisibleRows = true;
+            });
+
+            const tableCard = document.getElementById("card-result-table");
+            tableCard.style.display = hasVisibleRows ? "flex" : "none";
+            updatePaginationButton();
+        }
+
+        function updatePaginationButton() {
+            pagination.innerHTML = '';
+            const pageCount = Math.ceil(rows.length / rowsPerPage);
+            if(pageCount === 0) return;
+
+            const maxVisibleButtons = 7;
+
+            const firstBtn = document.createElement('button');
+            firstBtn.textContent = 'First';
+            firstBtn.disabled = currentPage === 1;
+            firstBtn.onclick = () => { currentPage = 1; displayTable(currentPage); };
+            pagination.appendChild(firstBtn);
+
+            const prevBtn = document.createElement('button');
+            prevBtn.textContent = 'Previous';
+            prevBtn.disabled = currentPage === 1;
+            prevBtn.onclick = () => { currentPage--; displayTable(currentPage); };
+            pagination.appendChild(prevBtn);
+
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisibleButtons / 2));
+            let endPage = startPage + maxVisibleButtons - 1;
+            if(endPage > pageCount) { endPage = pageCount; startPage = Math.max(1, endPage - maxVisibleButtons + 1); }
+
+            for(let i=startPage; i<=endPage; i++){
+                const btn = document.createElement('button');
+                btn.textContent = i;
+                if(i === currentPage) btn.classList.add('active');
+                btn.onclick = () => { currentPage = i; displayTable(currentPage); };
+                pagination.appendChild(btn);
+            }
+
+            const nextBtn = document.createElement('button');
+            nextBtn.textContent = 'Next';
+            nextBtn.disabled = currentPage === pageCount;
+            nextBtn.onclick = () => { currentPage++; displayTable(currentPage); };
+            pagination.appendChild(nextBtn);
+
+            const lastBtn = document.createElement('button');
+            lastBtn.textContent = 'Last';
+            lastBtn.disabled = currentPage === pageCount;
+            lastBtn.onclick = () => { currentPage = pageCount; displayTable(currentPage); };
+            pagination.appendChild(lastBtn);
+        }
+
+        // Rows per page change
+        rowsPerPageSelect.addEventListener('change', () => {
+            rowsPerPage = parseInt(rowsPerPageSelect.value);
+            currentPage = 1;
+            displayTable(currentPage);
+        });
+
+        // Filter/search input
+        if(filterInput){
+            filterInput.addEventListener('input', () => {
+                const filter = filterInput.value.toLowerCase();
+                rows = allRows.filter(row =>
+                    Array.from(row.cells).some(cell => cell.textContent.toLowerCase().includes(filter))
+                );
+                currentPage = 1;
+                displayTable(currentPage);
+            });
+        }
+
+        // Initial display
+        displayTable(currentPage);
+    }
+
+    // Call setupPagination with filter input ID
+    setupPagination('employeeTable', 'pagination', 'rowsPerPage', 'searchInput');
+});

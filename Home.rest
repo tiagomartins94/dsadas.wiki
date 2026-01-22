@@ -1,70 +1,21 @@
-import os
-from flask import Flask, request, render_template, send_file, redirect, url_for
-from werkzeug.utils import secure_filename
-import pandas as pd
+<div class="card-body d-flex flex-column justify-content-start align-items-center gap-3">
 
-app = Flask(__name__)
+    <div id="dropZone" class="w-100 p-3 text-center border rounded">
+        <strong>Arraste e solte um arquivo CSV aqui</strong><br/>
+        <small>(ou clique aqui para selecionar)</small>
+    </div>
 
-UPLOAD_FOLDER = os.path.join(os.getcwd(), "uploads")
-ALLOWED_EXTENSIONS = {"csv"}
-app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+    <form method="post" id="uploadForm" enctype="multipart/form-data">
+        <input type="file" name="file" id="csvDropInput" accept=".csv" hidden />
+    </form>
 
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-
-
-def allowed_file(filename):
-    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
-
-
-def dispatch(filename, filepath):
-    # EXEMPLO de processamento
-    df = pd.read_csv(filepath)
-    return df
-
-
-def finalFilename(filename):
-    name, ext = os.path.splitext(filename)
-    return f"{name}_processed{ext}"
-
-
-@app.route("/tribeit", methods=["GET", "POST"])
-def upload_file():
-    if request.method == "POST":
-        file = request.files.get("file")
-
-        if not file or file.filename == "":
-            return render_template("tribeit.html", error="Nenhum arquivo selecionado")
-
-        if not allowed_file(file.filename):
-            return render_template("tribeit.html", error="Tipo de arquivo não permitido")
-
-        original_filename = secure_filename(file.filename)
-        filepath = os.path.join(app.config["UPLOAD_FOLDER"], original_filename)
-        file.save(filepath)
-
-        df = dispatch(original_filename, filepath)
-
-        final_filename = finalFilename(original_filename)
-        modified_filepath = os.path.join(app.config["UPLOAD_FOLDER"], final_filename)
-        df.to_csv(modified_filepath, index=False)
-
-        return render_template(
-            "tribeit.html",
-            final_filename=final_filename
-        )
-
-    return render_template("tribeit.html")
-
-
-@app.route("/download/<filename>")
-def download_file(filename):
-    filepath = os.path.join(app.config["UPLOAD_FOLDER"], filename)
-
-    if not os.path.exists(filepath):
-        return "Arquivo não encontrado", 404
-
-    return send_file(filepath, as_attachment=True)
-
-
-if __name__ == "__main__":
-    app.run(debug=True)
+    {% if final_filename %}
+        <p>Arquivo gerado: {{ final_filename }}</p>
+        <a class="btn btn-success"
+           href="{{ url_for('download_file', filename=final_filename) }}">
+            Baixar arquivo
+        </a>
+        <!-- opcional: botão para enviar outro arquivo -->
+        <button id="resetBtn" class="btn btn-secondary mt-2">Enviar outro arquivo</button>
+    {% endif %}
+</div>

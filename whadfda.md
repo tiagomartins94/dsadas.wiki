@@ -1,48 +1,22 @@
-document.addEventListener("DOMContentLoaded", () => {
-    const dropZone = document.getElementById("dropZone");
-    const fileInput = document.getElementById("csvDropInput");
-    const form = document.getElementById("uploadForm");
-    const resetBtn = document.getElementById("resetBtn");
+<div class="card-body d-flex flex-column justify-content-start align-items-center gap-3">
 
-    // Clique abre file picker
-    dropZone.addEventListener("click", () => {
-        fileInput.click();
-    });
+    <div id="dropZone" class="w-100 p-3 text-center border rounded">
+        <strong>Arraste e solte um arquivo CSV aqui</strong><br/>
+        <small>(ou clique aqui para selecionar)</small>
+    </div>
 
-    // Drag visual feedback
-    dropZone.addEventListener("dragover", (e) => {
-        e.preventDefault();
-        dropZone.classList.add("bg-light");
-    });
+    <form method="post" id="uploadForm" enctype="multipart/form-data">
+        <input type="file" name="file" id="csvDropInput" accept=".csv" hidden />
+    </form>
 
-    dropZone.addEventListener("dragleave", () => {
-        dropZone.classList.remove("bg-light");
-    });
-
-    // Drop → submit automático
-    dropZone.addEventListener("drop", (e) => {
-        e.preventDefault();
-        dropZone.classList.remove("bg-light");
-
-        const files = e.dataTransfer.files;
-        if (!files || files.length === 0) return;
-
-        fileInput.files = files;
-        form.submit(); // 🔥 submit automático
-    });
-
-    // Caso selecione pelo file picker
-    fileInput.addEventListener("change", () => {
-        if (fileInput.files.length > 0) {
-            form.submit();
-        }
-    });
-
-    // Resetar para enviar outro arquivo
-    if (resetBtn) {
-        resetBtn.addEventListener("click", () => {
-            fileInput.value = "";
-            location.reload(); // ou esconder botão + limpar input
-        });
-    }
-});
+    <!-- Container que será resetado -->
+    {% if final_filename %}
+    <div id="resultContainer">
+        <p id="fileNameText">Arquivo gerado: {{ final_filename }}</p>
+        <a id="downloadBtn" class="btn btn-success"
+           href="{{ url_for('download_file', filename=final_filename) }}">
+            Baixar arquivo
+        </a>
+    </div>
+    {% endif %}
+</div>

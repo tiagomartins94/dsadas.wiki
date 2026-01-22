@@ -1,63 +1,70 @@
-const $dropZone = $('#dropZone');
-const $fileInput = $('#csvDropInput');
-const $confirmBtn = $('#confirmSendBtn');
-const $container = $('#card-result-table');
+import os
+from flask import Flask, request, render_template, send_file, redirect, url_for
+from werkzeug.utils import secure_filename
+import pandas as pd
 
-$dropZone.on('click', () => $fileInput.click());
+app = Flask(__name__)
 
-$dropZone.on('dragover dragenter', function(e) {
-    e.preventDefault();
-    $(this).addClass('dragover');
-});
+UPLOAD_FOLDER = os.path.join(os.getcwd(), "uploads")
+ALLOWED_EXTENSIONS = {"csv"}
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 
-$dropZone.on('dragleave drop', function() {
-    $(this).removeClass('dragover');
-});
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-$dropZone.on('drop', function(e) {
-    e.preventDefault();
-    const files = e.originalEvent.dataTransfer.files;
-    if (files.length > 0) importCSV(files[0]);
-});
 
-$fileInput.on('change', function(e) {
-    if (e.target.files.length > 0) importCSV(e.target.files[0]);
-});
+def allowed_file(filename):
+    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
-function importCSV(file) {
-    if (!file) return;
 
-    if (file.name.toLowerCase() !== 'funcionarios_ativos.csv') {
-        alert('Apenas o ficheiro "funcionarios_ativos.csv" é permitido.');
-        $fileInput.val('');
-        return;
-    }
+def dispatch(filename, filepath):
+    # EXEMPLO de processamento
+    df = pd.read_csv(filepath)
+    return df
 
-    $dropZone.html(`<strong>Arquivo selecionado:</strong> ${file.name}`);
-    
-    destroyIfExists(); 
-    $confirmBtn.removeClass('d-none').prop('disabled', false);
-    $container.hide();
 
-    Papa.parse(file, {
-        header: true,
-        skipEmptyLines: true,
-        complete: function(results) {
-            const data = results.data || [];
-            const headers = results.meta?.fields || [];
-            renderTable(data, headers);
-        }
-    });
-}
+def finalFilename(filename):
+    name, ext = os.path.splitext(filename)
+    return f"{name}_processed{ext}"
 
-function destroyIfExists() {
-    if ($.fn.DataTable.isDataTable('#employeeTable')) {
-        $('#employeeTable').DataTable().destroy();
-    }
-    $('#employeeTable tbody').empty();
-}
 
-function renderTable(data, headers) {
-    $container.show();
-    console.log("Dados prontos para a tabela:", data);
-}
+@app.route("/tribeit", methods=["GET", "POST"])
+def upload_file():
+    if request.method == "POST":
+        file = request.files.get("file")
+
+        if not file or file.filename == "":
+            return render_template("tribeit.html", error="Nenhum arquivo selecionado")
+
+        if not allowed_file(file.filename):
+            return render_template("tribeit.html", error="Tipo de arquivo não permitido")
+
+        original_filename = secure_filename(file.filename)
+        filepath = os.path.join(app.config["UPLOAD_FOLDER"], original_filename)
+        file.save(filepath)
+
+        df = dispatch(original_filename, filepath)
+
+        final_filename = finalFilename(original_filename)
+        modified_filepath = os.path.join(app.config["UPLOAD_FOLDER"], final_filename)
+        df.to_csv(modified_filepath, index=False)
+
+        return render_template(
+            "tribeit.html",
+            final_filename=final_filename
+        )
+
+    return render_template("tribeit.html")
+
+
+@app.route("/download/<filename>")
+def download_file(filename):
+    filepath = os.path.join(app.config["UPLOAD_FOLDER"], filename)
+
+    if not os.path.exists(filepath):
+        return "Arquivo não encontrado", 404
+
+    return send_file(filepath, as_attachment=True)
+
+
+if __name__ == "__main__":
+    app.run(debug=True)

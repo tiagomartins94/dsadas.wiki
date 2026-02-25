@@ -1,10 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 40" width="160" height="40">
   <!-- Background pill -->
-  <rect x="0" y="0" width="160" height="40" rx="20" fill="#dcfce7"/>
+  <rect x="0" y="0" width="160" height="40" rx="20" fill="#fef9c3"/>
   <!-- Icon circle -->
-  <circle cx="22" cy="20" r="12" fill="#22c55e"/>
-  <!-- Checkmark -->
-  <polyline points="16,20 20,25 28,15" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="22" cy="20" r="12" fill="#eab308"/>
+  <!-- Clock icon -->
+  <circle cx="22" cy="20" r="6" fill="none" stroke="white" stroke-width="2"/>
+  <line x1="22" y1="17" x2="22" y2="20" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="22" y1="20" x2="25" y2="22" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
   <!-- Text -->
-  <text x="44" y="25" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#15803d">Concluído</text>
+  <text x="44" y="25" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#a16207">Em Progresso</text>
 </svg>

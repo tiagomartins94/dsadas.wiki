@@ -1,12 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 40" width="160" height="40">
   <!-- Background pill -->
-  <rect x="0" y="0" width="160" height="40" rx="20" fill="#fef9c3"/>
+  <rect x="0" y="0" width="160" height="40" rx="20" fill="#fee2e2"/>
   <!-- Icon circle -->
-  <circle cx="22" cy="20" r="12" fill="#eab308"/>
-  <!-- Clock icon -->
-  <circle cx="22" cy="20" r="6" fill="none" stroke="white" stroke-width="2"/>
-  <line x1="22" y1="17" x2="22" y2="20" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
-  <line x1="22" y1="20" x2="25" y2="22" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="22" cy="20" r="12" fill="#ef4444"/>
+  <!-- X icon -->
+  <line x1="17" y1="15" x2="27" y2="25" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="27" y1="15" x2="17" y2="25" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
   <!-- Text -->
-  <text x="44" y="25" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#a16207">Em Progresso</text>
+  <text x="44" y="25" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#b91c1c">Em Atraso</text>
 </svg>

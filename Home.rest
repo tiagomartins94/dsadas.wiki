@@ -1,21 +1,51 @@
-<div class="card-body d-flex flex-column justify-content-start align-items-center gap-3">
+let
+    Source =
+        SharePoint.Contents(
+            "https://empresa.sharepoint.com/sites/NomeDoSite",
+            [ApiVersion = 15]
+        ),
 
-    <div id="dropZone" class="w-100 p-3 text-center border rounded">
-        <strong>Arraste e solte um arquivo CSV aqui</strong><br/>
-        <small>(ou clique aqui para selecionar)</small>
-    </div>
+    Documents =
+        Source{[Name = "Documents"]}[Content],
 
-    <form method="post" id="uploadForm" enctype="multipart/form-data">
-        <input type="file" name="file" id="csvDropInput" accept=".csv" hidden />
-    </form>
+    General =
+        Documents{[Name = "General"]}[Content],
 
-    {% if final_filename %}
-        <p>Arquivo gerado: {{ final_filename }}</p>
-        <a class="btn btn-success"
-           href="{{ url_for('download_file', filename=final_filename) }}">
-            Baixar arquivo
-        </a>
-        <!-- opcional: botão para enviar outro arquivo -->
-        <button id="resetBtn" class="btn btn-secondary mt-2">Enviar outro arquivo</button>
-    {% endif %}
-</div>
+    // Manter apenas ficheiros Excel
+    FilteredFiles =
+        Table.SelectRows(
+            General,
+            each
+                List.Contains(
+                    {".xlsx", ".xlsm", ".xls"},
+                    Text.Lower([Extension])
+                )
+                and not Text.StartsWith([Name], "~$")
+        ),
+
+    // Garantir o tipo correto
+    ChangedType =
+        Table.TransformColumnTypes(
+            FilteredFiles,
+            {
+                {"Date created", type datetimezone}
+            }
+        ),
+
+    // Ordenar do mais recente para o mais antigo
+    SortedFiles =
+        Table.Sort(
+            ChangedType,
+            {
+                {"Date created", Order.Descending}
+            }
+        ),
+
+    // Manter apenas o ficheiro mais recente
+    MostRecentFile =
+        Table.FirstN(
+            SortedFiles,
+            1
+        )
+in
+    MostRecentFile

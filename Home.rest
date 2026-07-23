@@ -1,51 +1,91 @@
 let
     Source =
-        SharePoint.Contents(
-            "https://empresa.sharepoint.com/sites/NomeDoSite",
+        SharePoint.Files(
+            "https://empresa.sharepoint.com/sites/site",
             [ApiVersion = 15]
         ),
 
-    Documents =
-        Source{[Name = "Documents"]}[Content],
-
-    General =
-        Documents{[Name = "General"]}[Content],
-
-    // Manter apenas ficheiros Excel
-    FilteredFiles =
+    FilterFolder =
         Table.SelectRows(
-            General,
-            each
-                List.Contains(
-                    {".xlsx", ".xlsm", ".xls"},
-                    Text.Lower([Extension])
-                )
+            Source,
+            each Text.StartsWith(
+                [Folder Path],
+                "https://empresa.sharepoint.com/sites/site/Shared Documents/General/Pasta/"
+            )
+        ),
+
+    FilterCSV =
+        Table.SelectRows(
+            FilterFolder,
+            each Text.Lower([Extension]) = ".csv"
                 and not Text.StartsWith([Name], "~$")
         ),
 
-    // Garantir o tipo correto
-    ChangedType =
-        Table.TransformColumnTypes(
-            FilteredFiles,
+    KeepColumns =
+        Table.SelectColumns(
+            FilterCSV,
             {
-                {"Date created", type datetimezone}
+                "Content",
+                "Name",
+                "Date modified"
             }
         ),
 
-    // Ordenar do mais recente para o mais antigo
-    SortedFiles =
-        Table.Sort(
-            ChangedType,
-            {
-                {"Date created", Order.Descending}
-            }
+    TransformCSV =
+        (FileContent as binary) as table =>
+            let
+                ReadCSV =
+                    Csv.Document(
+                        FileContent,
+                        [
+                            Delimiter = ";",
+                            Encoding = 65001,
+                            QuoteStyle = QuoteStyle.Csv
+                        ]
+                    ),
+
+                PromoteHeaders =
+                    Table.PromoteHeaders(
+                        ReadCSV,
+                        [PromoteAllScalars = true]
+                    )
+            in
+                PromoteHeaders,
+
+    InvokeTransform =
+        Table.AddColumn(
+            KeepColumns,
+            "Data",
+            each
+                let
+                    CurrentFileName = [Name],
+                    CurrentModifiedDate = [Date modified],
+
+                    TransformedFile =
+                        TransformCSV([Content]),
+
+                    AddFileName =
+                        Table.AddColumn(
+                            TransformedFile,
+                            "Source File",
+                            each CurrentFileName,
+                            type text
+                        ),
+
+                    AddModifiedDate =
+                        Table.AddColumn(
+                            AddFileName,
+                            "Source Modified Date",
+                            each CurrentModifiedDate,
+                            type datetime
+                        )
+                in
+                    AddModifiedDate,
+            type table
         ),
 
-    // Manter apenas o ficheiro mais recente
-    MostRecentFile =
-        Table.FirstN(
-            SortedFiles,
-            1
-        )
+    CombinedData =
+        Table.Combine(InvokeTransform[Data])
+
 in
-    MostRecentFile
+    CombinedData
